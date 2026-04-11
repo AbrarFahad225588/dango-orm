@@ -22,12 +22,13 @@ class PostViewSet(viewsets.ModelViewSet):
     queryset = Post.objects.all()
     serializer_class = PostSerializer 
     permission_classes=[permissions.IsAuthenticatedOrReadOnly]
-    filter_backends = [DjangoFilterBackend,filters.SearchFilter]
+    filter_backends = [DjangoFilterBackend,filters.SearchFilter,filters.OrderingFilter]
     search_fields = ['title', 'content',"id","user__username"]
     filterset_fields = ['title', 'content']
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+        
        
    
 class UserViewSet(viewsets.ModelViewSet):
@@ -190,14 +191,14 @@ class CommentUpdateAPIView(generics.GenericAPIView):
     
 class PostBulkCreateAPIView(generics.GenericAPIView):
     serializer_class = PostSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data, many=True)
         serializer.is_valid(raise_exception=True)
         self.perform_bulk_create(serializer)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     def perform_bulk_create(self, serializer):
-        serializer.save(user=self.request.user)
+        serializer.save()
 class UserBulkCreateAPIView(generics.GenericAPIView):
     serializer_class = UserSerializer
     permission_classes = [permissions.AllowAny]
